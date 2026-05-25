@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PedeJá - Peça sua comida rápido e fácil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    // Paleta de cores que ativam a fome 🧡❤️💛
+                    colors: {
+                        primary: '#E65100', // Laranja escuro (cor principal)
+                        secondary: '#BF360C', // Vermelho alaranjado
+                        accent: '#FF9800', // Laranja brilhante
+                        highlight: '#FFC107', // Amarelo (estimula alegria e apetite)
+                        warm: '#8D4E2A', // Marrom quente (cor de alimentos)
+                        light: '#FFF8E1', // Bege claro (fundo aconchegante)
+                        neutral: '#424242', // Cinza escuro para textos
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            }
+            .bg-gradient-app {
+                background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            }
+            .btn-hover {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans bg-light text-neutral min-h-screen">
+    <!-- Cabeçalho -->
+    <header class="bg-gradient-app text-white py-4 px-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-cutlery text-2xl"></i>
+                <h1 class="text-[clamp(1.2rem,3vw,1.5rem)] font-bold text-shadow">PedeJá</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Contador de pedidos do dia -->
+                <div class="hidden sm:flex items-center gap-1 bg-white/20 px-2 py-1 rounded-lg">
+                    <i class="fa fa-calendar-check-o"></i>
+                    <span class="text-sm">Pedidos hoje: <span id="pedidosDiaIndex">0</span></span>
+                </div>
+                <button id="searchBtn" class="text-white hover:text-highlight transition-colors">
+                    <i class="fa fa-search text-xl"></i>
+                </button>
+                <button id="cartBtn" class="relative text-white hover:text-highlight transition-colors" onclick="window.location.href='carrinho.html'">
+                    <i class="fa fa-shopping-cart text-xl"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-highlight text-secondary text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Barra de pesquisa (oculta por padrão) -->
+        <div id="searchBar" class="container mx-auto mt-3 hidden">
+            <div class="relative">
+                <input type="text" placeholder="Buscar pratos, bebidas ou restaurantes..." class="w-full px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-accent bg-white/95 text-neutral">
+                <i class="fa fa-search absolute right-3 top-1/2 -translate-y-1/2 text-warm"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Categorias -->
+    <section class="py-6 px-4 bg-white shadow-sm">
+        <div class="container mx-auto">
+            <h2 class="text-lg font-bold mb-3 text-warm">Categorias</h2>
+            <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+                <button class="category-btn bg-primary text-white px-5 py-2.5 rounded-full whitespace-nowrap shadow-md btn-hover hover:bg-secondary" data-category="todos">
+                    Todos
+                </button>
+                <button class="category-btn bg-light text-warm px-5 py-2.5 rounded-full whitespace-nowrap shadow-sm btn-hover hover:bg-accent hover:text-white" data-category="pratos-principais">
+                    Pratos Principais
+                </button>
+                <button class="category-btn bg-light text-warm px-5 py-2.5 rounded-full whitespace-nowrap shadow-sm btn-hover hover:bg-accent hover:text-white" data-category="lanches">
+                    Lanches
+                </button>
+                <button class="category-btn bg-light text-warm px-5 py-2.5 rounded-full whitespace-nowrap shadow-sm btn-hover hover:bg-accent hover:text-white" data-category="bebidas">
+                    Bebidas
+                </button>
+                <button class="category-btn bg-light text-warm px-5 py-2.5 rounded-full whitespace-nowrap shadow-sm btn-hover hover:bg-accent hover:text-white" data-category="sobremesas">
+                    Sobremesas
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cardápio - AQUI OS PRODUTOS VÃO APARECER DINAMICAMENTE -->
+    <section class="px-4 py-6 pb-20">
+        <div class="container mx-auto">
+            <div id="menuContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Os produtos cadastrados vão ser inseridos aqui automaticamente -->
+                <p class="text-center text-warm/60 col-span-full py-10">Nenhum produto cadastrado ainda. Acesse a área administrativa para adicionar.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra de Navegação Inferior (igual as outras páginas) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white shadow-lg py-2 px-6 flex justify-around items-center z-40 border-t border-orange-100">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-primary">
+            <i class="fa fa-home text-lg"></i>
+            <span class="text-xs font-medium">Início</span>
+        </a>
+        <a href="carrinho.html" class="flex flex-col items-center gap-1 text-warm/70 hover:text-primary transition-colors">
+            <i class="fa fa-shopping-cart text-lg"></i>
+            <span class="text-xs font-medium">Carrinho</span>
+        </a>
+        <a href="cadastrar-produtos.html" class="flex flex-col items-center gap-1 text-warm/70 hover:text-primary transition-colors">
+            <i class="fa fa-cog text-lg"></i>
+            <span class="text-xs font-medium">Admin</span>
+        </a>
+    </nav>
+
+    <!-- JavaScript - Tudo Correto Aqui -->
+    <script>
+        // Elementos
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const menuContainer = document.getElementById('menuContainer');
+        const cartCountEl = document.getElementById('cartCount');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchBar = document.getElementById('searchBar');
+
+        // ==================================================
+        // FUNÇÃO PRINCIPAL: CARREGAR PRODUTOS CADASTRADOS
+        // ==================================================
+        function carregarProdutosDoCardapio() {
+            // Pega os dados salvos na página de cadastro
+            const cardapio = JSON.parse(localStorage.getItem('pedeja_cardapio')) || [];
+
+            // Limpa o container antes de adicionar
+            menuContainer.innerHTML = '';
+
+            // Se não tiver nada cadastrado
+            if (cardapio.length === 0) {
+                menuContainer.innerHTML = '<p class="text-center text-warm/60 col-span-full py-10">Nenhum produto cadastrado ainda. Acesse a área administrativa para adicionar.</p>';
+                return;
+            }
+
+            // Cria o HTML para cada produto cadastrado
+            cardapio.forEach(produto => {
+                const itemHTML = document.createElement('div');
+                itemHTML.className = `menu-item bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-orange-100`;
+                itemHTML.dataset.category = produto.categoria; // Para funcionar o filtro de categorias
+
+                itemHTML.innerHTML = `
+                    <div class="h-48 overflow-hidden">
+                        <img src="${produto.imagem}" alt="${produto.nome}" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1 text-warm">${produto.nome}</h3>
+                        <p class="text-neutral/70 text-sm mb-4">${produto.descricao}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-primary text-xl">R$ ${produto.preco.toFixed(2).replace('.', ',')}</span>
+                            <button class="add-to-cart bg-gradient-app text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md btn-hover hover:scale-110" 
+                                data-name="${produto.nome}" 
+                                data-price="${produto.preco}">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                menuContainer.appendChild(itemHTML);
+            });
+
+            // Adiciona evento de clique nos botões de adicionar ao carrinho
+            adicionarEventosCarrinho();
+        }
+
+        // ==================================================
+        // FUNÇÃO: ADICIONAR AO CARRINHO
+        // ==================================================
+        function adicionarEventosCarrinho() {
+            const addToCartBtns = document.querySelectorAll('.add-to-cart');
+            
+            addToCartBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nome = btn.getAttribute('data-name');
+                    const preco = parseFloat(btn.getAttribute('data-price'));
+
+                    // Pega o carrinho atual ou cria um novo
+                    let carrinho = JSON.parse(localStorage.getItem('pedidoCarrinho')) || [];
+                    
+                    // Verifica se o item já existe
+                    const itemExistente = carrinho.find(item => item.nome === nome);
+                    if (itemExistente) {
+                        itemExistente.quantidade += 1;
+                    } else {
+                        carrinho.push({ nome, preco, quantidade: 1 });
+                    }
+
+                    // Salva e atualiza contador
+                    localStorage.setItem('pedidoCarrinho', JSON.stringify(carrinho));
+                    atualizarContadorCarrinho();
+                    
+                    // Feedback visual
+                    btn.innerHTML = '<i class="fa fa-check"></i>';
+                    setTimeout(() => btn.innerHTML = '<i class="fa fa-plus"></i>', 1000);
+                });
+            });
+        }
+
+        // Atualizar contador de itens no ícone do carrinho
+        function atualizarContadorCarrinho() {
+            const carrinho = JSON.parse(localStorage.getItem('pedidoCarrinho')) || [];
+            const totalItens = carrinho.reduce((soma, item) => soma + item.quantidade, 0);
+            cartCountEl.textContent = totalItens;
+        }
+
+        // ==================================================
+        // FILTRO DE CATEGORIAS
+        // ==================================================
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remover e adicionar classe ativa
+                categoryBtns.forEach(b => {
+                    b.classList.remove('bg-primary', 'text-white');
+                    b.classList.add('bg-light', 'text-warm', 'hover:bg-accent', 'hover:text-white');
+                });
+                btn.classList.remove('bg-light', 'text-warm', 'hover:bg-accent', 'hover:text-white');
+                btn.classList.add('bg-primary', 'text-white');
+
+                const categoriaSelecionada = btn.dataset.category;
+                const todosItens = document.querySelectorAll('.menu-item');
+
+                todosItens.forEach(item => {
+                    if (categoriaSelecionada === 'todos' || item.dataset.category === categoriaSelecionada) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // ==================================================
+        // CONTADOR DE PEDIDOS DO DIA
+        // ==================================================
+        function atualizarContadorPedidosIndex() {
+            const hoje = new Date().toLocaleDateString();
+            const dadosPedidos = JSON.parse(localStorage.getItem('pedidosRealizados')) || {};
+            document.getElementById('pedidosDiaIndex').textContent = dadosPedidos[hoje] || 0;
+        }
+
+        // ==================================================
+        // PESQUISA
+        // ==================================================
+        searchBtn.addEventListener('click', () => {
+            searchBar.classList.toggle('hidden');
+        });
+
+        // ==================================================
+        // INICIAR TUDO QUANDO A PÁGINA CARREGAR
+        // ==================================================
+        carregarProdutosDoCardapio(); // <-- ESSA É A FUNÇÃO PRINCIPAL
+        atualizarContadorCarrinho();
+        atualizarContadorPedidosIndex();
+    </script>
+</body>
+</html>

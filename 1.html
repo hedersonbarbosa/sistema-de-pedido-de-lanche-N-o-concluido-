@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PedeJá - Carrinho de Compras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E65100',
+                        secondary: '#BF360C',
+                        accent: '#FF9800',
+                        highlight: '#FFC107',
+                        warm: '#8D4E2A',
+                        light: '#FFF8E1',
+                        neutral: '#424242',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            }
+            .bg-gradient-app {
+                background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            }
+            .btn-hover {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans bg-light text-neutral min-h-screen">
+    <!-- Cabeçalho -->
+    <header class="bg-gradient-app text-white py-4 px-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="text-white hover:text-highlight transition-colors">
+                    <i class="fa fa-arrow-left text-xl"></i>
+                </a>
+                <i class="fa fa-cutlery text-2xl"></i>
+                <h1 class="text-[clamp(1.2rem,3vw,1.5rem)] font-bold text-shadow">PedeJá - Carrinho</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 px-3 py-1 rounded-lg">
+                    <span class="text-sm">Pedidos hoje: <span id="pedidosDia">0</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6 pb-20 max-w-2xl">
+        <!-- Itens do Pedido -->
+        <section class="bg-white rounded-2xl shadow-md p-5 mb-6 border border-orange-100">
+            <h2 class="text-xl font-bold text-warm mb-4 flex items-center gap-2">
+                <i class="fa fa-shopping-cart text-primary"></i>
+                Itens do Pedido
+            </h2>
+
+            <div id="listaItens" class="space-y-4 mb-4">
+                <p class="text-warm/60 text-center py-4">Seu carrinho está vazio 😋</p>
+            </div>
+
+            <div class="border-t border-orange-100 pt-4 flex justify-between items-center font-bold text-lg text-warm">
+                <span>Total:</span>
+                <span id="valorTotal" class="text-primary text-xl">R$ 0,00</span>
+            </div>
+        </section>
+
+        <!-- Formas de Pagamento -->
+        <section class="bg-white rounded-2xl shadow-md p-5 mb-6 border border-orange-100">
+            <h2 class="text-xl font-bold text-warm mb-4 flex items-center gap-2">
+                <i class="fa fa-credit-card text-primary"></i>
+                Forma de Pagamento
+            </h2>
+
+            <div class="space-y-3 mb-5">
+                <!-- Opção PIX -->
+                <label class="flex items-center gap-3 p-3 bg-light rounded-xl border border-orange-100 cursor-pointer hover:border-primary hover:shadow-sm transition-all">
+                    <input type="radio" name="pagamento" value="pix" class="w-5 h-5 accent-primary" checked>
+                    <i class="fa fa-qrcode text-2xl text-primary"></i>
+                    <div>
+                        <p class="font-semibold">PIX</p>
+                        <p class="text-sm text-neutral/70">Pagamento instantâneo</p>
+                    </div>
+                </label>
+
+                <!-- Opção Dinheiro -->
+                <label class="flex items-center gap-3 p-3 bg-light rounded-xl border border-orange-100 cursor-pointer hover:border-primary hover:shadow-sm transition-all">
+                    <input type="radio" name="pagamento" value="dinheiro" class="w-5 h-5 accent-primary">
+                    <i class="fa fa-money text-2xl text-primary"></i>
+                    <div>
+                        <p class="font-semibold">Dinheiro</p>
+                        <p class="text-sm text-neutral/70">Pagamento na entrega</p>
+                    </div>
+                </label>
+
+                <!-- Campo Troco (só aparece se dinheiro for selecionado) -->
+                <div id="campoTroco" class="hidden pl-8 mt-2">
+                    <label class="block text-sm font-medium text-warm mb-1">Precisa de troco para quanto?</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-warm">R$</span>
+                        <input type="number" id="valorTroco" step="0.01" min="0" placeholder="0,00" 
+                               class="w-full pl-8 pr-4 py-2 rounded-lg border border-orange-100 focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                    </div>
+                </div>
+
+                <!-- Opção Cartão Débito -->
+                <label class="flex items-center gap-3 p-3 bg-light rounded-xl border border-orange-100 cursor-pointer hover:border-primary hover:shadow-sm transition-all">
+                    <input type="radio" name="pagamento" value="debito" class="w-5 h-5 accent-primary">
+                    <i class="fa fa-credit-card-alt text-2xl text-primary"></i>
+                    <div>
+                        <p class="font-semibold">Cartão de Débito</p>
+                        <p class="text-sm text-neutral/70">Pagamento na entrega</p>
+                    </div>
+                </label>
+
+                <!-- Opção Cartão Crédito -->
+                <label class="flex items-center gap-3 p-3 bg-light rounded-xl border border-orange-100 cursor-pointer hover:border-primary hover:shadow-sm transition-all">
+                    <input type="radio" name="pagamento" value="credito" class="w-5 h-5 accent-primary">
+                    <i class="fa fa-credit-card text-2xl text-primary"></i>
+                    <div>
+                        <p class="font-semibold">Cartão de Crédito</p>
+                        <p class="text-sm text-neutral/70">Pagamento na entrega</p>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <!-- Endereço de Entrega -->
+        <section class="bg-white rounded-2xl shadow-md p-5 mb-6 border border-orange-100">
+            <h2 class="text-xl font-bold text-warm mb-4 flex items-center gap-2">
+                <i class="fa fa-map-marker text-primary"></i>
+                Endereço de Entrega
+            </h2>
+            <textarea placeholder="Digite seu endereço completo: Rua, Número, Bairro, Cidade e Ponto de referência..." 
+                      class="w-full p-3 rounded-lg border border-orange-100 focus:ring-2 focus:ring-primary focus:border-primary outline-none min-h-[100px]"></textarea>
+        </section>
+
+        <!-- Botão Finalizar Pedido -->
+        <button id="btnFinalizar" class="w-full bg-gradient-app text-white py-4 rounded-xl font-bold text-lg hover:shadow-xl hover:scale-[1.02] active:scale-100 transition-all btn-hover shadow-lg">
+            Finalizar Pedido
+        </button>
+
+        <!-- Mensagem de Sucesso -->
+        <div id="mensagemSucesso" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl p-6 max-w-md w-full text-center shadow-2xl border border-orange-100">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-check text-4xl text-green-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-warm mb-2">Pedido Concluído!</h3>
+                <p class="text-neutral/80 mb-5">Seu pedido foi enviado para a cozinha 🧑‍🍳</p>
+                <a href="index.html" class="block w-full bg-gradient-app text-white py-3 rounded-lg font-semibold hover:shadow-md transition-shadow">
+                    Voltar para o Cardápio
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Navegação Inferior -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white shadow-lg py-2 px-6 flex justify-around items-center z-40 border-t border-orange-100">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-warm/70 hover:text-primary transition-colors">
+            <i class="fa fa-home text-lg"></i>
+            <span class="text-xs font-medium">Início</span>
+        </a>
+        <a href="carrinho.html" class="flex flex-col items-center gap-1 text-primary">
+            <i class="fa fa-shopping-cart text-lg"></i>
+            <span class="text-xs font-medium">Carrinho</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 text-warm/70 hover:text-primary transition-colors">
+            <i class="fa fa-user text-lg"></i>
+            <span class="text-xs font-medium">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- JavaScript -->
+    <script>
+        // Elementos
+        const radiosPagamento = document.querySelectorAll('input[name="pagamento"]');
+        const campoTroco = document.getElementById('campoTroco');
+        const listaItens = document.getElementById('listaItens');
+        const valorTotalEl = document.getElementById('valorTotal');
+        const btnFinalizar = document.getElementById('btnFinalizar');
+        const mensagemSucesso = document.getElementById('mensagemSucesso');
+        const contadorPedidosDia = document.getElementById('pedidosDia');
+
+        // Carregar dados do carrinho salvos
+        let carrinho = JSON.parse(localStorage.getItem('pedidoCarrinho')) || [];
+
+        // Mostrar/esconder campo de troco
+        radiosPagamento.forEach(radio => {
+            radio.addEventListener('change', () => {
+                campoTroco.classList.toggle('hidden', radio.value !== 'dinheiro');
+            });
+        });
+
+        // Renderizar itens na tela
+        function renderizarItens() {
+            if (carrinho.length === 0) {
+                listaItens.innerHTML = '<p class="text-warm/60 text-center py-4">Seu carrinho está vazio 😋</p>';
+                valorTotalEl.textContent = 'R$ 0,00';
+                return;
+            }
+
+            let html = '';
+            let totalGeral = 0;
+
+            carrinho.forEach((item, index) => {
+                // Garante que tem lista de adicionais
+                if (!item.adicionais) item.adicionais = [];
+
+                // Soma valor do produto + adicionais
+                let valorProduto = item.preco * item.quantidade;
+                let valorAdicionais = item.adicionais.reduce((soma, ad) => soma + ad.preco, 0);
+                let valorTotalItem = valorProduto + valorAdicionais;
+                totalGeral += valorTotalItem;
+
+                html += `
+                    <div class="p-4 bg-light rounded-xl border border-orange-100 space-y-3">
+                        <!-- Dados do Produto Principal -->
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-semibold text-warm text-lg">${item.nome}</h4>
+                                <p class="text-sm text-neutral/70">${item.quantidade}x R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-primary">R$ ${valorTotalItem.toFixed(2).replace('.', ',')}</span>
+                                <button onclick="removerItem(${index})" class="text-red-500 hover:text-red-700">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ✅ CAMPO DE ADICIONAIS DESSE PRODUTO -->
+                        <div class="pl-3 border-l-2 border-accent/40 space-y-2">
+                            <p class="text-sm font-medium text-warm/80">Adicionais para esse item:</p>
+                            
+                            <!-- Lista de adicionais já adicionados -->
+                            <div id="adicionaisLista_${index}" class="space-y-1 mb-2">
+                                ${item.adicionais.length > 0 ? 
+                                    item.adicionais.map((ad, i) => `
+                                        <div class="flex justify-between items-center text-xs bg-white/60 p-1.5 rounded">
+                                            <span>+ ${ad.nome}</span>
+                                            <span>R$ ${ad.preco.toFixed(2).replace('.', ',')} 
+                                                <button onclick="removerAdicional(${index}, ${i})" class="text-red-500 ml-2">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </span>
+                                        </div>
+                                    `).join('') 
+                                    : '<p class="text-xs text-neutral/50 italic">Nenhum adicional adicionado</p>'
+                                }
+                            </div>
+
+                            <!-- Formulário para adicionar novo complemento -->
+                            <div class="flex gap-2">
+                                <input type="text" id="nomeAdicional_${index}" placeholder="Ex: Carne, Queijo, Bacon" 
+                                    class="flex-1 p-1.5 text-sm rounded-lg border border-orange-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none">
+                                <input type="number" id="valorAdicional_${index}" placeholder="R$" step="0.01" min="0" 
+                                    class="w-20 p-1.5 text-sm rounded-lg border border-orange-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none">
+                                <button onclick="adicionarAdicional(${index})" class="bg-accent text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-accent/90">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listaItens.innerHTML = html;
+            valorTotalEl.textContent = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+        }
+
+        // Adicionar adicional ao item
+        function adicionarAdicional(index) {
+            const nomeInput = document.getElementById(`nomeAdicional_${index}`);
+            const valorInput = document.getElementById(`valorAdicional_${index}`);
+            
+            const nome = nomeInput.value.trim();
+            const preco = parseFloat(valorInput.value);
+
+            if (!nome || isNaN(preco) || preco <= 0) {
+                alert('Preencha o nome e o valor do adicional corret
